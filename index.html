@@ -544,8 +544,9 @@ const LS_DATA='hyplog.sessions.v1', LS_SET='hyplog.settings.v1', LS_SEEN='hyplog
 function lsGet(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 
-const S={sessions:lsGet(LS_DATA,[]),tab:'log',demo:false,demoData:[],settings:Object.assign({rest:90},lsGet(LS_SET,{})),
+const S={sessions:lsGet(LS_DATA,[]),tab:'log',demo:false,demoData:[],settings:Object.assign({rest:60},lsGet(LS_SET,{})),
   progressEx:null,metric:null,openHist:null,confirm:null,justFinished:null,sync:'local',newKind:'strength'};
+if(!S.settings.restV2){ if(S.settings.rest===90) S.settings.rest=60; S.settings.restV2=1; lsSet(LS_SET,S.settings) }
 if(!Array.isArray(S.sessions)) S.sessions=[];
 
 const cloud={col:null,ready:false,dirty:new Set(),deleted:new Set(),timers:{},chains:{}};
@@ -1163,7 +1164,7 @@ function bkRestore(text){
   d.sessions.forEach(x=>{ if(!x||!x.id) return; const i=S.sessions.findIndex(y=>y.id===x.id); if(i<0){ S.sessions.push(x); added++ } else { S.sessions[i]=x; updated++ } });
   persistLocal(); d.sessions.forEach(x=>{ if(x&&x.id) save(S.sessions.find(y=>y.id===x.id)) });
   if(d.prefs&&typeof d.prefs==='object'){ Object.keys(d.prefs).forEach(k=>{ P[k]=d.prefs[k] }); savePrefs(); invalidateNames() }
-  if(d.settings&&typeof d.settings==='object'){ Object.assign(S.settings,d.settings); lsSet(LS_SET,S.settings) }
+  if(d.settings&&typeof d.settings==='object'){ const ds=Object.assign({},d.settings); if(!ds.restV2&&ds.rest===90) delete ds.rest; Object.assign(S.settings,ds); S.settings.restV2=1; lsSet(LS_SET,S.settings) }
   const f=d.food;
   if(f&&typeof f==='object'){
     if(f.goals) F.goals=Object.assign(GOALS0(),f.goals);
